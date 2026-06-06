@@ -1,0 +1,18 @@
+{
+  "name": "pi-mate",
+  "version": "1.0.0",
+  "description": "Peer-to-peer collaboration for pi coding agents. Multiple independent agents talk through a shared message bus.",
+  "keywords": ["pi-package", "pi-agent", "pi-collaboration", "multi-agent"],
+  "license": "MIT",
+  "bin": {
+    "mate-bus": "./bin/mate-bus.ts",
+    "pi-mate": "./bin/pi-mate"
+  },
+  "pi": {
+    "extensions": ["./extensions"]
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/ninebot/pi-mate"
+  }
+}

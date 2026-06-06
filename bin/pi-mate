@@ -1,0 +1,40 @@
+#!/bin/bash
+
+# ══════════════════════════════════════════════════════════
+# pi-mate — start pi with mate bus support.
+# Ensures the bus is running, then launches pi.
+# Usage: pi-mate [--name <name>] [pi args...]
+# ══════════════════════════════════════════════════════════
+
+BUS_SOCK="/tmp/pi-mate.sock"
+BUS_SCRIPT="$HOME/.pi/agent/bin/mate-bus.ts"
+
+NAME=""
+PI_ARGS=()
+
+while [[ $# -gt 0 ]]; do
+  case "$1" in
+    --name)
+      NAME="$2"
+      shift 2
+      ;;
+    *)
+      PI_ARGS+=("$1")
+      shift
+      ;;
+  esac
+done
+
+# 1. Start bus if not already running
+if [ ! -S "$BUS_SOCK" ]; then
+    echo "Starting pi-mate bus..."
+    tsx "$BUS_SCRIPT" &
+    sleep 0.5
+fi
+
+# 2. Launch pi
+if [ -n "$NAME" ]; then
+    PI_MATE_NAME="$NAME" exec pi "${PI_ARGS[@]}"
+else
+    exec pi "${PI_ARGS[@]}"
+fi
