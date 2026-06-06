@@ -156,11 +156,24 @@ function handleBusMessage(msg: any, pi: ExtensionAPI) {
     case "message": {
       const from = msg.from;
       const text = msg.message;
-      const label = msg.broadcast ? `Broadcast from ${from}` : `Message from ${from}`;
+      const prefix = msg.broadcast ? `Broadcast from ${from}` : `From ${from}`;
+
+      // Format with visual box so the message is impossible to miss
+      const maxW = 60;
+      const top    = "\u250c" + "\u2500".repeat(maxW - 2) + "\u2510";
+      const header = "\u2502" + (" " + prefix).padEnd(maxW - 1) + "\u2502";
+      const divider= "\u251c" + "\u2500".repeat(maxW - 2) + "\u2524";
+      const body   = text.split("\n").map((l) => {
+        const line = l.slice(0, maxW - 3);
+        return "\u2502 " + line.padEnd(maxW - 3) + "\u2502";
+      }).join("\n");
+      const bottom = "\u2514" + "\u2500".repeat(maxW - 2) + "\u2518";
+
+      const formatted = [top, header, divider, body, bottom].join("\n");
 
       pi.sendMessage({
         customType: "mate",
-        content: text,
+        content: formatted,
         display: true,
         details: { from, broadcast: !!msg.broadcast },
       }, { triggerTurn: true });

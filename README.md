@@ -1,39 +1,14 @@
 # pi-mate
 
-Multiple pi coding agents talk as peers through a shared message bus. Each agent runs in its own terminal, discovers others automatically, and communicates directly with any mate. No coordinator, no hierarchy.
-
-## Architecture
-
-```
-                   mate-bus
-            (Unix Domain Socket)
-            /tmp/pi-mate.sock
-                    |
-        ┌───────────┼───────────┐
-        |           |           |
-    ┌───▼──┐   ┌───▼──┐   ┌───▼──┐
-    │  pi  │   │  pi  │   │  pi  │
-    │ mate │   │ mate │   │ mate │
-    │ ext  │   │ ext  │   │ ext  │
-    └──────┘   └──────┘   └──────┘
-   Terminal 1 Terminal 2 Terminal N
-```
-
-Each agent is a full pi session. The bus does not store messages, plan workflows, or make decisions. It registers agents, routes messages, and announces joins and departures. All collaboration logic lives in the agents themselves.
+Multiple pi coding agents talk as peers through a shared message bus. No coordinator, no hierarchy.
 
 ## Install
 
 ```bash
-pi install git:github.com/ninebot/pi-mate
+pi install npm:pi-mate
 ```
 
-Or clone and test:
-
-```bash
-git clone https://github.com/ninebot/pi-mate
-cd pi-mate
-pi install .
-```
+Requires `tsx` installed globally.
 
 ## Usage
 
@@ -43,38 +18,48 @@ Start the bus once:
 mate-bus &
 ```
 
-Open your agents in separate terminals:
+Open agents in separate terminals:
 
 ```bash
 pi-mate --name frontend
 pi-mate --name backend
-pi-mate                 # auto name: agent-<pid>
 ```
 
-Each terminal is a full pi session. Agents auto-connect to the bus and discover each other.
+Agents auto-connect and discover each other.
 
-In any terminal, tell an agent to collaborate:
+## Templates
+
+Five collaboration templates for common patterns. Each defines a specific role. Type the matching template in each agent's terminal.
+
+| Template | Role | Pair with |
+|----------|------|-----------|
+| `/mate-pair <task>` | Both equal | —
+| `/mate-code <task>` | I write code | `/mate-review` |
+| `/mate-review` | I review | `/mate-code` |
+| `/mate-design <task>` | I architect | `/mate-build` |
+| `/mate-build` | I build | `/mate-design` |
+
+Example — coder + reviewer workflow:
 
 ```
-You: collaborate with backend to build a login system.
-     I'll handle the frontend login form.
-     Backend handle auth API.
+Terminal A:  /mate-code 实现 JWT 鉴权
+Terminal B:  /mate-review
 ```
 
-The agent uses `peer_discover` to find `backend`, then `peer_send` to send interface specs. The backend agent receives the message, processes it automatically, and responds. The cycle continues until done.
+A implements and sends code to B. B reviews and sends feedback. A fixes and resends. Loop until B approves.
 
 ## Commands
 
 | Command | Description |
 |---------|-------------|
 | `/pimate join` | Connect to bus |
-| `/pimate leave` | Disconnect from bus |
-| `/pimate list` | Show online mates |
+| `/pimate leave` | Disconnect |
+| `/pimate list` | Show mates online |
 
 ## Tools
 
 | Tool | Description |
 |------|-------------|
-| `peer_discover` | List all connected mates |
-| `peer_send` | Send a message to a specific mate |
-| `peer_broadcast` | Send a message to all mates |
+| `peer_discover` | List connected mates |
+| `peer_send` | Send message to a mate |
+| `peer_broadcast` | Send to all mates |
